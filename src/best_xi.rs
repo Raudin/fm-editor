@@ -374,6 +374,7 @@ mod tests {
             nation_id: None,
             club_id: Some(42),
             owning_club_id: Some(42),
+            no_club: false,
             value: None,
         };
         for f in schemas.player_fields {

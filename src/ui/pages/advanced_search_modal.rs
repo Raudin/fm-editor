@@ -70,7 +70,7 @@ fn show_general_tab(ui: &mut egui::Ui, state: &mut PlayerSearchState) {
     ui.horizontal_wrapped(|ui| {
         ui.label("Club ID:");
         ui.add_enabled(
-            !state.my_clubs,
+            !state.my_clubs && !state.no_club,
             egui::TextEdit::singleline(&mut state.club_id)
                 .desired_width(130.0)
                 .hint_text("Exact current club UID"),
@@ -79,6 +79,11 @@ fn show_general_tab(ui: &mut egui::Ui, state: &mut PlayerSearchState) {
             "Matches the current club UID only, without related clubs or outgoing loans.",
         );
     });
+    ui.checkbox(&mut state.no_club, "No club (free agents)")
+        .on_hover_text(
+            "Only players whose current-club pointer is confirmed null.\n\
+             Disabled while My clubs is active.",
+        );
     ui.separator();
     section_title(ui, "Inclusive ranges");
     for (label, min, max) in [
