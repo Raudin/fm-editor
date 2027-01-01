@@ -63,6 +63,8 @@ pub struct PlayerSearchState {
     // --- Advanced filters (modal only) ---
     pub ca_max: String,
     pub pa_max: String,
+    /// Only players whose current-club pointer is confirmed null (free agents).
+    pub no_club: bool,
     /// Bitmask of selected positions; bit layout matches POSITION_OFFSETS.
     /// 0 = no position filter (show all).
     pub positions: u16,
@@ -85,6 +87,7 @@ impl Default for PlayerSearchState {
             age_max: String::new(),
             ca_max: String::new(),
             pa_max: String::new(),
+            no_club: false,
             positions: 0,
             position_minimums: [2; 15],
             sort_col: SortColumn::Pa,
@@ -97,6 +100,7 @@ impl PlayerSearchState {
     /// Reset everything edited by the advanced modal, keeping search and sorting.
     pub fn clear_advanced(&mut self) {
         self.club_id.clear();
+        self.no_club = false;
         self.ca_min.clear();
         self.ca_max.clear();
         self.pa_min.clear();
@@ -160,6 +164,7 @@ impl PlayerSearchState {
 /// Used for the badge on the "⚙ Advanced" button.
 pub fn advanced_filter_count(state: &PlayerSearchState) -> usize {
     let mut n = usize::from(!state.my_clubs && !state.club_id.trim().is_empty());
+    n += usize::from(state.no_club);
     if !state.ca_max.trim().is_empty() {
         n += 1;
     }
@@ -193,7 +198,9 @@ pub fn filter_with_clubs<'a>(
     let schemas = build.schemas();
     if (state.my_clubs && my_clubs.is_none())
         || state.validation_error().is_some()
-        || (!state.my_clubs && !state.club_id.trim().is_empty() && !club_filter_supported(build))
+        || ((state.no_club || !state.club_id.trim().is_empty())
+            && !state.my_clubs
+            && !club_filter_supported(build))
     {
         return Vec::new();
     }
@@ -233,6 +240,9 @@ pub fn filter_with_clubs<'a>(
                     return false;
                 }
             } else if club_id.is_some_and(|id| p.club_id != Some(id)) {
+                return false;
+            }
+            if state.no_club && !p.no_club {
                 return false;
             }
             if let Some(m) = ca_min {
@@ -362,12 +372,12 @@ pub fn filter_row(
         );
     }
     if !state.my_clubs
-        && !state.club_id.trim().is_empty()
+        && (!state.club_id.trim().is_empty() || state.no_club)
         && !build.is_some_and(club_filter_supported)
     {
         ui.colored_label(
             ui.visuals().error_fg_color,
-            "Current club filtering is unavailable for this attachment.",
+            "Club filtering is unavailable for this attachment.",
         );
     }
     advanced_clicked
@@ -640,6 +650,7 @@ mod tests {
             person_shift: 0,
             nation_id: None,
             club_id: None,
+            no_club: false,
             value: None,
         }
     }
@@ -743,6 +754,7 @@ mod search_tests {
             person_shift: 0,
             nation_id: None,
             club_id: None,
+            no_club: false,
             value: None,
         }];
         let mut state = PlayerSearchState::default();
@@ -783,6 +795,7 @@ mod position_tests {
             person_shift: 0,
             nation_id: None,
             club_id: None,
+            no_club: false,
             value: None,
         }
     }
@@ -917,6 +930,7 @@ mod club_filter_tests {
             person_shift: 0,
             nation_id: None,
             club_id,
+            no_club: false,
             value: None,
         }
     }
@@ -1046,6 +1060,7 @@ mod game_date_tests {
             person_shift: 0,
             nation_id: None,
             club_id: None,
+            no_club: false,
             value: None,
         }
     }

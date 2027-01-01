@@ -35,6 +35,10 @@ pub struct CachedPlayer {
     pub nation_id: Option<u32>,
     /// Current club UID, resolved by object identity in this cache.
     pub club_id: Option<u32>,
+    /// True only when the current-club pointer was read successfully and is
+    /// null (a genuine free agent). Unreadable or unmapped pointers stay
+    /// `false` so filtering never claims "no club" for unknown data.
+    pub no_club: bool,
     pub value: Option<u64>,
 }
 

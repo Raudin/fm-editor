@@ -721,6 +721,7 @@ mod tests {
             person_shift: 0,
             nation_id: None,
             club_id: Some(club),
+            no_club: false,
             value: None,
         }
     }

@@ -151,6 +151,7 @@ pub(super) fn load_entity_cache(
             person_shift,
             nation_id: None,
             club_id: None,
+            no_club: false,
             value: None,
         });
 
@@ -305,6 +306,19 @@ pub(super) fn load_entity_cache(
             &phys,
         )
         .and_then(|addr| clubs_by_addr.get(&addr).copied());
+        // A *confirmed* null current-club pointer means the player is a free
+        // agent. Unreadable locations must stay unknown (`no_club == false`)
+        // so the "No club" filter never claims certainty it does not have.
+        player.no_club = matches!(
+            crate::fields::resolve_sub_ptr_mapped_tristate(
+                fm,
+                player.addr,
+                "club",
+                schemas.player_sub_records,
+                &phys,
+            ),
+            Some(None)
+        );
     }
     let club_names: HashMap<u32, String> = clubs.iter().map(|c| (c.uid, c.name.clone())).collect();
 
